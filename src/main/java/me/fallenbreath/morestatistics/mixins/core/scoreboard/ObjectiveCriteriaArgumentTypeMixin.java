@@ -25,7 +25,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import me.fallenbreath.morestatistics.MoreStatisticsScoreboardCriterion;
 import me.fallenbreath.morestatistics.network.ClientHandler;
-import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.arguments.ObjectiveCriteriaArgument;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -35,24 +34,25 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+//#if MC >= 26.4
+//$$ import net.minecraft.client.multiplayer.ClientSuggestionContext;
+//#else
+import net.minecraft.client.multiplayer.ClientSuggestionProvider;
+//#endif
+
 @Mixin(ObjectiveCriteriaArgument.class)
 public abstract class ObjectiveCriteriaArgumentTypeMixin
 {
 	@SuppressWarnings("InvalidInjectorMethodSignature")
-	@ModifyVariable(
-			method = "listSuggestions",
-			at = @At(
-					value = "INVOKE_ASSIGN",
-					target = "Lcom/google/common/collect/Lists;newArrayList(Ljava/lang/Iterable;)Ljava/util/ArrayList;",
-					shift = At.Shift.AFTER,
-					ordinal = 0,
-					remap = false
-			)
-	)
+	@ModifyVariable(method = "listSuggestions", at = @At("STORE"))
 	private <S> List<String> adjustCriterionSuggestions(List<String> suggestions, CommandContext<S> context, SuggestionsBuilder builder)
 	{
 		// only modify at client side
+		//#if MC >= 26.4
+		//$$ if (context.getSource() instanceof ClientSuggestionContext)
+		//#else
 		if (context.getSource() instanceof ClientSuggestionProvider)
+		//#endif
 		{
 			List<String> newSuggestions = Lists.newArrayList();
 			Set<String> msCriterions = new HashSet<>(MoreStatisticsScoreboardCriterion.getCriterionNameList());

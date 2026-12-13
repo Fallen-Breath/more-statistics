@@ -20,54 +20,51 @@
 
 package me.fallenbreath.morestatistics.mixins.stats.summon_phantom;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import me.fallenbreath.morestatistics.MoreStatisticsRegistry;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.levelgen.PhantomSpawner;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.Inject;
 
-//#if MC >= 11200
+//#if MC >= 1.20
 //$$ import net.minecraft.server.level.ServerPlayer;
+//#else
+import net.minecraft.world.entity.player.Player;
+//#endif
+//#if MC >= 1.21.5
+//$$ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+//#else
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 //#endif
 
 @Mixin(PhantomSpawner.class)
 public abstract class PhantomSpawnerMixin
 {
-	private Player currentPlayer$moreStatistics = null;
-
-	@ModifyVariable(
+	@Inject(
 			method = "tick",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/util/Mth;clamp(III)I"
+					//#if MC >= 1.16.2
+					//$$ target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntityWithPassengers(Lnet/minecraft/world/entity/Entity;)V"
+					//#else
+					target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"
+					//#endif
 			)
 	)
-	//#if MC >= 12000
-	//$$ private ServerPlayer recordsCurrentPlayer$moreStatistics(ServerPlayer player)
-	//#else
-	private Player recordsCurrentPlayer$moreStatistics(Player player)
-	//#endif
-	{
-		this.currentPlayer$moreStatistics = player;
-		return player;
-	}
-
-	@ModifyVariable(
-			method = "tick",
-			at = @At(
-					value = "FIELD",
-					target = "Lnet/minecraft/world/entity/EntityType;PHANTOM:Lnet/minecraft/world/entity/EntityType;"
-			),
-			ordinal = 1
+	private void addSummonPhantomStat$moreStatistics(
+			//#if MC >= 1.21.5
+			//$$ CallbackInfo ci,
+			//#else
+			CallbackInfoReturnable<Integer> cir,
+			//#endif
+			//#if MC >= 1.20
+			//$$ @Local ServerPlayer player
+			//#else
+			@Local Player player
+			//#endif
 	)
-	private int addSummonPhantomStat$moreStatistics(int amount)
 	{
-		if (this.currentPlayer$moreStatistics != null)
-		{
-			this.currentPlayer$moreStatistics.awardStat(MoreStatisticsRegistry.SUMMON_PHANTOM, amount);
-			this.currentPlayer$moreStatistics = null;
-		}
-		return amount;
+		player.awardStat(MoreStatisticsRegistry.SUMMON_PHANTOM, 1);
 	}
 }

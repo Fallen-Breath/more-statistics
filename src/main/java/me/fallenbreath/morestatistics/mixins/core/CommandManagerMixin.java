@@ -24,16 +24,28 @@ import com.mojang.brigadier.CommandDispatcher;
 import me.fallenbreath.morestatistics.MoreStatisticsCommand;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC >= 26.4
+//$$ import com.llamalad7.mixinextras.sugar.Local;
+//#else
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Shadow;
+//#endif
+
 @Mixin(Commands.class)
 public abstract class CommandManagerMixin
 {
+	//#if MC >= 26.4
+	//$$ @Inject(method = "registerVanillaCommands", at = @At("TAIL"))
+	//$$ private static void registerMoreStatisticsCommand(CallbackInfo ci, @Local(argsOnly = true) CommandDispatcher<CommandSourceStack> dispatcher)
+	//$$ {
+	//$$ 	MoreStatisticsCommand.registerCommand(dispatcher);
+	//$$ }
+	//#else
 	@Shadow @Final private CommandDispatcher<CommandSourceStack> dispatcher;
 
 	@Inject(method = "<init>", at = @At("TAIL"))
@@ -41,4 +53,5 @@ public abstract class CommandManagerMixin
 	{
 		MoreStatisticsCommand.registerCommand(this.dispatcher);
 	}
+	//#endif
 }
