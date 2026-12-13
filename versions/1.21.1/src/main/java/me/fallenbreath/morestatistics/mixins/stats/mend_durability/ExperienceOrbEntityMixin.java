@@ -36,8 +36,8 @@ public abstract class ExperienceOrbEntityMixin
 			method = "repairPlayerItems",
 			at = @At(
 					value = "INVOKE",
-					target = "Lnet/minecraft/world/item/enchantment/EnchantmentHelper;modifyDurabilityToRepairFromXp(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/item/ItemStack;I)I",
-					ordinal = 0
+					target = "Ljava/lang/Math;min(II)I",
+					remap = false
 			)
 	)
 	private int onMendingApplied(int durabilityMended, @Local(argsOnly = true) ServerPlayer player)
