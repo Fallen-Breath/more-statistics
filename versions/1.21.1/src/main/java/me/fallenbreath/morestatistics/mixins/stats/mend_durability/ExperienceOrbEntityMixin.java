@@ -28,7 +28,10 @@ import net.minecraft.world.entity.ExperienceOrb;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-// impl for mc >= 1.21
+/**
+ * mc >= 1.21: subproject 1.21.1  <--------
+ * mc <  1.21: subproject 1.15.2 (main project)
+ */
 @Mixin(ExperienceOrb.class)
 public abstract class ExperienceOrbEntityMixin
 {

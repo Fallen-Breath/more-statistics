@@ -36,7 +36,10 @@ import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 import net.minecraft.world.entity.LivingEntity;
 //#endif
 
-// impl for mc < 1.21
+/**
+ * mc >= 1.21: subproject 1.21.1
+ * mc <  1.21: subproject 1.15.2 (main project)  <--------
+ */
 @Mixin(ThrownEnderpearl.class)
 public abstract class ThrownEnderpearlEntityMixin
 {

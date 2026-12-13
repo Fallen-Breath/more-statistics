@@ -31,7 +31,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-// impl for mc >= 1.21
+/**
+ * mc >= 1.21: subproject 1.21.1  <--------
+ * mc <  1.21: subproject 1.15.2 (main project)
+ */
 @Mixin(ThrownEnderpearl.class)
 public abstract class ThrownEnderpearlEntityMixin
 {
